@@ -126,5 +126,24 @@ void main() {
       expect(e.body, '');
       expect(e.isHello, isTrue);
     });
+
+    test('rejects wrong-typed fields with FormatException, not TypeError', () {
+      const List<String> payloads = <String>[
+        '{"id":1,"k":"msg","f":"a","ts":1,"ttl":1}',
+        '{"id":"x","k":["msg"],"f":"a","ts":1,"ttl":1}',
+        '{"id":"x","k":"msg","f":7,"ts":1,"ttl":1}',
+        '{"id":"x","k":"msg","f":"a","t":[],"ts":1,"ttl":1}',
+        '{"id":"x","k":"msg","f":"a","b":false,"ts":1,"ttl":1}',
+        '{"id":"x","k":"msg","f":"a","ts":"1","ttl":1}',
+        '{"id":"x","k":"msg","f":"a","ts":1,"ttl":[1]}',
+        '{"id":"x","k":"msg","f":"a","ts":1,"ttl":1,"n":9}',
+        '{"id":"x","k":"msg","f":"a","ts":1,"ttl":1,"e2":"yes"}',
+        '{"id":"x","k":"msg","f":"a","ts":1,"ttl":1,"sg":42}',
+      ];
+      for (final String payload in payloads) {
+        expect(() => Envelope.decode(payload), throwsFormatException,
+            reason: payload);
+      }
+    });
   });
 }

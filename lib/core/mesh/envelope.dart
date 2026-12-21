@@ -153,23 +153,53 @@ class Envelope {
       };
 
   static Envelope fromJson(Map<String, Object?> json) {
-    Object? req(String key) {
+    String reqString(String key) {
       final Object? value = json[key];
       if (value == null) throw FormatException('Missing field "$key"');
+      if (value is! String) {
+        throw FormatException('Field "$key" is not a string');
+      }
       return value;
     }
 
+    String optString(String key) {
+      final Object? value = json[key];
+      if (value == null) return '';
+      if (value is! String) {
+        throw FormatException('Field "$key" is not a string');
+      }
+      return value;
+    }
+
+    int reqInt(String key) {
+      final Object? value = json[key];
+      if (value == null) throw FormatException('Missing field "$key"');
+      if (value is! num) {
+        throw FormatException('Field "$key" is not a number');
+      }
+      return value.toInt();
+    }
+
+    bool optFlag(String key) {
+      final Object? value = json[key];
+      if (value == null) return false;
+      if (value is! num) {
+        throw FormatException('Field "$key" is not a number');
+      }
+      return value.toInt() == 1;
+    }
+
     return Envelope(
-      id: req('id')! as String,
-      kind: EnvelopeKind.fromWire(req('k')! as String),
-      fromId: req('f')! as String,
-      toId: (json['t'] as String?) ?? '',
-      body: (json['b'] as String?) ?? '',
-      ts: (req('ts')! as num).toInt(),
-      ttl: (req('ttl')! as num).toInt(),
-      name: (json['n'] as String?) ?? '',
-      enc: (json['e2'] as num?)?.toInt() == 1,
-      sig: (json['sg'] as String?) ?? '',
+      id: reqString('id'),
+      kind: EnvelopeKind.fromWire(reqString('k')),
+      fromId: reqString('f'),
+      toId: optString('t'),
+      body: optString('b'),
+      ts: reqInt('ts'),
+      ttl: reqInt('ttl'),
+      name: optString('n'),
+      enc: optFlag('e2'),
+      sig: optString('sg'),
     );
   }
 
